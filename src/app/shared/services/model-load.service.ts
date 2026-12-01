@@ -601,6 +601,9 @@ class ZipRelativeLoadingManager extends LoadingManager {
     if (url.startsWith('./')) {
       url = url.slice(2);
     }
+    if (url.startsWith('blob:') && new URL(url).origin === globalThis?.location?.origin) {
+      return url;
+    }
     const match = this.parentDirectory?.childOpeners.find(entry => entry.unzipEntry.name === url);
     if (!match) {
       console.error('Failed to resolve url', JSON.stringify(url), 'while loading', this.entityIdOfLoader);
