@@ -2,7 +2,7 @@ import { BaseVisibleRenderModel } from './base.render-model';
 import { FileModelType } from '../model-type.enum';
 import { Subject } from 'rxjs';
 import { ModelChangeType } from '../model-change-type.enum';
-import { BufferGeometry, Group, Line, LineBasicMaterial, Object3DEventMap } from 'three';
+import { BufferGeometry, Group, Line, LineBasicMaterial, Object3DEventMap, Vector3 } from 'three';
 import { BaseAnnotation } from '../annotations/base.annotation';
 import { IMapperUserData } from '../user-data';
 import { ISimpleVector3 } from '../simple-types';
@@ -20,6 +20,9 @@ export class WallsRenderModel extends BaseVisibleRenderModel<FileModelType.walls
 
   override get position() {
     return this.#group.position;
+  }
+  override get rotation() {
+    return BaseVisibleRenderModel._readRotation(this.#group);
   }
   override get visible() {
     return this.#group.visible;
@@ -113,6 +116,10 @@ export class WallsRenderModel extends BaseVisibleRenderModel<FileModelType.walls
     markSceneOfItemForReRender(this.#group, ngDevMode && 'walls model set position');
     return true;
   }
+  override setRotation(degrees: number): boolean {
+    return BaseVisibleRenderModel._rotate(degrees, this.#group, this.#childOrPropertyChanged);
+  }
+
   override setVisibility(visible: boolean): void {
     this.#group.visible = visible;
     markSceneOfItemForReRender(this.#group, ngDevMode && 'walls model set visibility');

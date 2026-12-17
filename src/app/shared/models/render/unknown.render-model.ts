@@ -11,6 +11,7 @@ export class UnknownRenderModel extends BaseRenderModel<FileModelType.unknown> {
   readonly #childOrPropertyChanged = new Subject<ModelChangeType>();
   override readonly childOrPropertyChanged$ = this.#childOrPropertyChanged.asObservable();
   override readonly position: Readonly<Vector3> = new Vector3();
+  override readonly rotation = 0;
   override identifier: string;
   override comment: string | null;
   override readonly rendered = false;

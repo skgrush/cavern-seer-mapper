@@ -1,7 +1,7 @@
-import { Group, Mesh, Vector3 } from 'three';
+import { Group, MathUtils, Mesh, Object3D, Vector3 } from 'three';
 import { BaseMaterialService } from '../../services/materials/base-material.service';
 import { FileModelType } from '../model-type.enum';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { ISimpleVector3 } from '../simple-types';
 import { BaseModelManifest } from '../model-manifest';
 import { BaseAnnotation } from '../annotations/base.annotation';
@@ -9,6 +9,7 @@ import { AnnotationBuilderService } from '../../services/annotation-builder.serv
 import { ModelChangeType } from '../model-change-type.enum';
 import { filterErrors, filterSuccesses } from '../result';
 import { IMapperUserData } from '../user-data';
+import { markSceneOfItemForReRender } from '../../functions/mark-scene-of-item-for-rerender';
 
 export abstract class BaseRenderModel<T extends FileModelType> {
 
@@ -16,6 +17,7 @@ export abstract class BaseRenderModel<T extends FileModelType> {
   abstract readonly childOrPropertyChanged$: Observable<ModelChangeType>;
   abstract readonly identifier: string;
   abstract readonly position: Readonly<Vector3>;
+  abstract readonly rotation: number;
   abstract readonly rendered: boolean;
   abstract readonly comment: string | null;
 
@@ -52,7 +54,31 @@ export abstract class BaseVisibleRenderModel<T extends FileModelType> extends Ba
   abstract removeAnnotations(annosToDelete: Set<BaseAnnotation>): void;
 
   abstract setPosition(pos: ISimpleVector3): boolean;
+  abstract setRotation(degrees: number): boolean;
   abstract setVisibility(visible: boolean): void;
+
+  protected static _rotate(
+    angle: number,
+    obj: Object3D,
+    childOrPropertyChanged: Subject<ModelChangeType>,
+  ) {
+    const radz = angle / 180 * Math.PI;
+    obj.setRotationFromAxisAngle(new Vector3(0, 1, 0), radz);
+    childOrPropertyChanged.next(ModelChangeType.PositionChanged); // TODO
+    markSceneOfItemForReRender(obj, ngDevMode && 'model rotation changed');
+    return true;
+  }
+  protected static _readRotation(obj: Object3D) {
+    return MathUtils.radToDeg(
+      2 * Math.acos(
+        MathUtils.clamp(
+          obj.quaternion.w,
+          -1,
+          1
+        )
+      )
+    );
+  }
 
   /**
    * Default implementation traverses the meshes and calls `material.updateMesh`
@@ -71,12 +97,16 @@ export abstract class BaseVisibleRenderModel<T extends FileModelType> extends Ba
 
   override setFromManifest(manifest: BaseModelManifest, path: string, annoBuilder: AnnotationBuilderService): Error[] {
     const pos = manifest.getPosition(path);
+    const rotation = manifest.getRotation(path);
     const annoResults = manifest.getAnnotations(path, annoBuilder);
 
     const errors: Error[] = [];
 
     if (pos) {
       this.setPosition(pos);
+    }
+    if (rotation) {
+      this.setRotation(rotation);
     }
     if (annoResults) {
       errors.push(...filterErrors(annoResults).map(r => r.error));

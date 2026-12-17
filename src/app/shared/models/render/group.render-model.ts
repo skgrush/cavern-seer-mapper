@@ -1,5 +1,5 @@
 import { Subject, Subscription } from 'rxjs';
-import { BoxHelper, Group, Object3D, Object3DEventMap, Scene } from 'three';
+import { BoxHelper, Group, Object3D, Object3DEventMap, Scene, Vector3 } from 'three';
 import { markSceneOfItemForReRender } from '../../functions/mark-scene-of-item-for-rerender';
 import { BaseMaterialService } from '../../services/materials/base-material.service';
 import { BaseAnnotation } from '../annotations/base.annotation';
@@ -20,6 +20,9 @@ export class GroupRenderModel extends BaseVisibleRenderModel<FileModelType.group
   override readonly rendered = true;
   override get position() {
     return this.#group.position;
+  }
+  override get rotation() {
+    return BaseVisibleRenderModel._readRotation(this.#group);
   }
   override get visible() {
     return this.#group.visible;
@@ -176,6 +179,10 @@ export class GroupRenderModel extends BaseVisibleRenderModel<FileModelType.group
     this.#group.position.set(x, y, z);
     this.#childOrPropertyChanged.next(ModelChangeType.PositionChanged);
     return true;
+  }
+
+  override setRotation(degrees: number): boolean {
+    return BaseVisibleRenderModel._rotate(degrees, this.#group, this.#childOrPropertyChanged);
   }
 
   /**

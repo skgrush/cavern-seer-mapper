@@ -24,6 +24,7 @@ export abstract class BaseModelManifest {
   abstract readonly version: number;
 
   abstract getPosition(path: string): ISimpleVector3 | undefined;
+  abstract getRotation(path: string): number | undefined;
   abstract getAnnotations(path: string, annoBuilder: AnnotationBuilderService): undefined | readonly Result<BaseAnnotation>[];
 }
 
@@ -77,10 +78,12 @@ export class ModelManifestV0 extends BaseModelManifest {
 
     const storePosition = model.position.length() !== 0;
     const storeAnnotations = !!annotations;
-    const shouldStoreMetadata = storePosition || storeAnnotations;
+    const storeRotation = Math.abs(model.rotation) > 0.001;
+    const shouldStoreMetadata = storePosition || storeAnnotations || storeRotation;
     if (shouldStoreMetadata) {
       const metadata: IMetadataEntryV0 = {
         position: simpleVector3FromVector3(model.position),
+        rotation: storeRotation ? model.rotation : undefined,
         annotations: annotations ?? undefined,
       };
 
@@ -121,6 +124,14 @@ export class ModelManifestV0 extends BaseModelManifest {
 
   override getPosition(path: string): ISimpleVector3 | undefined {
     return this.metadata[path]?.position;
+  }
+
+  override getRotation(path: string): number | undefined {
+    const m = this.metadata[path];
+    if (m) {
+      return m.rotation || 0;
+    }
+    return undefined;
   }
 
   override getAnnotations(path: string, annoBuilder: AnnotationBuilderService): readonly Result<BaseAnnotation>[] | undefined {
