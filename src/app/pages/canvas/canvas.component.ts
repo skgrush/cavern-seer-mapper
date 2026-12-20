@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, OnDestroy, PLATFORM_ID, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, OnDestroy, PLATFORM_ID, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CanvasService } from '../../shared/services/canvas.service';
 import { ResizeService } from '../../shared/services/resize.service';
@@ -15,8 +15,7 @@ import { ToolManagerService } from '../../shared/services/tool-manager.service';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CanvasComponent implements AfterViewInit, OnDestroy {
-  @ViewChild('canvas')
-  canvasElement!: ElementRef<HTMLCanvasElement>;
+  readonly canvasElement = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
 
   readonly #destroyRef = inject(DestroyRef);
   readonly #isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
@@ -48,7 +47,7 @@ export class CanvasComponent implements AfterViewInit, OnDestroy {
       return;
     }
     const rect = this.#eleRef.nativeElement.getBoundingClientRect();
-    this.#canvasService.initializeRenderer(this.canvasElement.nativeElement, rect, this.#pixelRatio);
+    this.#canvasService.initializeRenderer(this.canvasElement().nativeElement, rect, this.#pixelRatio);
 
     this.#resizeService.observe$(this.#eleRef).pipe(
       debounceTime(100),
