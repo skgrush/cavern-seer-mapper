@@ -26,6 +26,7 @@ import {
   GridHelper,
   Intersection,
   OrthographicCamera,
+  PMREMGenerator,
   Raycaster,
   Scene,
   SRGBColorSpace,
@@ -52,6 +53,7 @@ import { TemporaryAnnotation } from '../models/annotations/temporary.annotation'
 import { MaterialManagerService } from './materials/material-manager.service';
 import { ElevationMaterialService } from './materials/elevation-material.service';
 import { temporarilySetSignal } from '../functions/temporarily-set';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 @Injectable()
 export class CanvasService {
@@ -616,8 +618,17 @@ export class CanvasService {
     // // setting pixel ratio screws with raycasting??
     // this.#mainRenderer.setPixelRatio(pixelRatio);
 
-    this.#scene.add(new AmbientLight(0x222222, Math.PI));
+    this.#scene.add(new AmbientLight(0x222222, 1));
     this.#scene.add(new DirectionalLight(0xFFFFFF, 1));
+
+    {
+      // generate space to render for reflections etc
+      const env = new RoomEnvironment();
+      const pmremGenerator = new PMREMGenerator(this.#mainRenderer);
+
+      this.#scene.environment = pmremGenerator.fromScene(env).texture;
+      env.dispose();
+    }
 
     this.#rendererChangedSubject.next();
 
