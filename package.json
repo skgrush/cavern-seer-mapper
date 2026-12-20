@@ -36,7 +36,7 @@
     "@angular/router": "^22.3.4",
     "@angular/service-worker": "^22.3.4",
     "@angular/ssr": "^22.3.2",
-    "@ngrx/store": "^21.0.1",
+    "@ngrx/store": "^22.0.1",
     "@skgrush/bplist-and-nskeyedunarchiver": "0.0.1-rc.2",
     "express": "^4.18.2",
     "jszip": "^3.10.1",
