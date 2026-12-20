@@ -285,7 +285,8 @@ export class ControlViewHelper<TControls extends ICameraControl> extends Object3
 
   };
 
-  dispose() {
+  override dispose() {
+    super.dispose();
 
     this.#geometry.dispose();
 

@@ -621,6 +621,10 @@ export class CanvasService {
 
     this.#rendererChangedSubject.next();
 
+    fromEvent(this.#orthoControls, 'change').pipe(
+      takeUntil(this.#rendererChangedSubject),
+    ).subscribe(() => markSceneOfItemForReRender(this.#scene, ''));
+
     this.#compassDivSubject.pipe(
       takeUntil(this.#rendererChangedSubject),
       map(ele => {

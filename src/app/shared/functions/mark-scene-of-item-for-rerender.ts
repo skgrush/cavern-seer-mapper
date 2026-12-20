@@ -36,7 +36,7 @@ export const sceneNeedsReRenderOrHasChildNeedingUpdate =
       if (u.needsReRender) {
         console.debug(
           'sceneNeedsReRender',
-          u.DEBUG_needsReRenderReason?.split('\0')
+          u.DEBUG_needsReRenderReason //?.split('\0')
         );
         return true;
       }
