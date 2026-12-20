@@ -54,6 +54,7 @@
     "@types/three": "^0.187.0",
     "http-server": "^14.1.1",
     "istanbul-lib-instrument": "^6.0.3",
+    "rimraf": "^6.1.5",
     "typescript": "~6.0.3",
     "vitest": "^5.0.0"
   },
