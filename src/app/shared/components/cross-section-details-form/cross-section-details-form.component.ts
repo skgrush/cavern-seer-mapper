@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Output, input } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -32,17 +32,15 @@ export type CrossSectionDetailsForm = FormGroup<{
 })
 export class CrossSectionDetailsFormComponent {
 
-  @Input({ required: true })
-  crossSection!: CrossSectionAnnotation;
+  readonly crossSection = input.required<CrossSectionAnnotation>();
 
-  @Input({ required: true })
-  formGroup!: CrossSectionDetailsForm;
+  readonly formGroup = input.required<CrossSectionDetailsForm>();
 
   @Output()
   readonly formSubmitted = new EventEmitter<void>();
 
   forward(meters: number) {
-    const { position, rotationDegrees } = this.formGroup.getRawValue();
+    const { position, rotationDegrees } = this.formGroup().getRawValue();
 
     const deltaX = Math.sin(rotationDegrees / degreesPerRadian) * meters;
     const deltaZ = -Math.cos(rotationDegrees / degreesPerRadian) * meters;
@@ -53,6 +51,6 @@ export class CrossSectionDetailsFormComponent {
       z: position.z + deltaZ,
     };
 
-    this.formGroup.controls.position.setValue(newVec);
+    this.formGroup().controls.position.setValue(newVec);
   }
 }

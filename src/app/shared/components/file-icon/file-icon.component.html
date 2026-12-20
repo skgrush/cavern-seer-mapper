@@ -1,4 +1,4 @@
-@if (fileTypeIcons[type]; as icon) {
+@if (fileTypeIcons[type()]; as icon) {
   @if (icon.includes(':')) {
     <mat-icon [svgIcon]="icon" />
   } @else {
