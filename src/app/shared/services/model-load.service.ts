@@ -31,6 +31,7 @@ import type { IUnzipDirEntry, IUnzipFileEntry, IZipEntry } from './zip.service';
 import { WallsRenderModel } from '../models/render/walls.render-model';
 import { MTLLoader } from 'three/examples/jsm/loaders/MTLLoader.js';
 import { MtlRenderModel } from '../models/render/mtl.render-model';
+import { droidSansFont } from '../models/annotations/font';
 
 type IModelLoadResult<T extends BaseRenderModel<any>> = {
   result?: T;
@@ -408,28 +409,32 @@ export class ModelLoadService {
     manifest: BaseModelManifest | undefined,
     progress: TransportProgressHandler | undefined,
   ): Observable<AnyRenderModel> {
-    return defer(() => {
-      if (opener instanceof UnzippedFileOpener) {
-        return opener.loadRenderModel$();
-      }
+    return droidSansFont.loaded$.pipe(
+      switchMap(font => {
+        return defer(() => {
+          if (opener instanceof UnzippedFileOpener) {
+            return opener.loadRenderModel$();
+          }
 
-      if (!opener.childOpeners.length) {
-        return of(GroupRenderModel.fromUnzipDirEntry(opener.unzipEntry, []));
-      }
+          if (!opener.childOpeners.length) {
+            return of(GroupRenderModel.fromUnzipDirEntry(opener.unzipEntry, [], font.loaded));
+          }
 
-      return forkJoin(
-        opener.childOpeners.map(child => this.#loadZipEntriesRecursively$(child, manifest, progress)),
-      ).pipe(
-        map(models => GroupRenderModel.fromUnzipDirEntry(opener.unzipEntry, models))
-      );
-    }).pipe(
-      map(result => {
-        if (manifest) {
-          const manifestError = result.setFromManifest(manifest, opener.unzipEntry.path, this.#annotationBuilder);
-          opener.errors.push(...manifestError);
-        }
+          return forkJoin(
+            opener.childOpeners.map(child => this.#loadZipEntriesRecursively$(child, manifest, progress)),
+          ).pipe(
+            map(models => GroupRenderModel.fromUnzipDirEntry(opener.unzipEntry, models, font.loaded))
+          );
+        }).pipe(
+          map(result => {
+            if (manifest) {
+              const manifestError = result.setFromManifest(manifest, opener.unzipEntry.path, this.#annotationBuilder, font.loaded);
+              opener.errors.push(...manifestError);
+            }
 
-        return result;
+            return result;
+          }),
+        );
       }),
     );
   }

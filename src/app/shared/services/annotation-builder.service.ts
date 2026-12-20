@@ -9,19 +9,21 @@ import { IMetadataBaseAnnotationV0 } from '../models/manifest/types.v0';
 import { vector3FromSimpleVector3 } from '../models/simple-types';
 import { LocalizeService } from './localize.service';
 import { Result, makeResult } from '../models/result';
+import type { Font } from 'three/examples/jsm/loaders/FontLoader.js';
 
 @Injectable()
 export class AnnotationBuilderService {
 
   readonly #localize = inject(LocalizeService);
 
-  buildAnnotationFromManifest(manifestEntry: IMetadataBaseAnnotationV0): Result<BaseAnnotation> {
+  buildAnnotationFromManifest(manifestEntry: IMetadataBaseAnnotationV0, font: Font): Result<BaseAnnotation> {
     switch (manifestEntry.type) {
       case AnnotationType.ceilingHeight: {
         return makeResult(this.buildCeilingHeight(
           manifestEntry.identifier,
           vector3FromSimpleVector3(manifestEntry.anchorPoint),
           manifestEntry.distance,
+          font,
         ));
       }
       case AnnotationType.measureDistance: {
@@ -50,12 +52,14 @@ export class AnnotationBuilderService {
     identifier: string,
     floorPointLocal: Vector3,
     distance: number,
+    font: Font,
   ) {
     return new CeilingHeightAnnotation(
       identifier,
       floorPointLocal,
       distance,
       this.#localize,
+      font,
     );
   }
 

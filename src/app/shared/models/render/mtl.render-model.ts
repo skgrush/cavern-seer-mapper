@@ -15,6 +15,7 @@ export class MtlRenderModel extends BaseRenderModel<FileModelType.mtl> {
   override identifier: string;
   override comment: string | null;
   override readonly rendered = false;
+  override readonly font = null;
 
   readonly #blob: Blob;
   readonly materialCreator: MTLLoader.MaterialCreator;

@@ -16,6 +16,7 @@ export class ObjRenderModel extends BaseVisibleRenderModel<FileModelType.obj> {
   override identifier: string;
   override comment: string | null;
   override readonly rendered = true;
+  override readonly font = null;
   override get position() {
     return this.#object.position;
   }

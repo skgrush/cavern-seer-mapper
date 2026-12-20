@@ -9,6 +9,7 @@ import { ISimpleVector3 } from '../simple-types';
 import { BaseRenderModel, BaseVisibleRenderModel } from './base.render-model';
 import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { IUnzipDirEntry } from '../../services/zip.service';
+import type { Font } from 'three/examples/jsm/loaders/FontLoader.js';
 
 
 export class GroupRenderModel extends BaseVisibleRenderModel<FileModelType.group> {
@@ -33,6 +34,8 @@ export class GroupRenderModel extends BaseVisibleRenderModel<FileModelType.group
   }
   protected override readonly _hasCustomTexture = false;
 
+  readonly font: Font;
+
   readonly #group = new Group();
   readonly #annotations = new Set<BaseAnnotation>();
   readonly #models: BaseRenderModel<any>[] = [];
@@ -47,16 +50,18 @@ export class GroupRenderModel extends BaseVisibleRenderModel<FileModelType.group
   constructor(
     identifier: string,
     comment: string | null,
+    font: Font,
   ) {
     super();
+    this.font = font;
     this.identifier = identifier;
     this.#group.name = identifier;
 
     this.comment = comment;
   }
 
-  public static fromModels(identifier: string, models: BaseRenderModel<any>[]) {
-    const group = new GroupRenderModel(identifier, null);
+  public static fromModels(identifier: string, models: readonly BaseRenderModel<any>[], font: Font) {
+    const group = new GroupRenderModel(identifier, null, font);
 
     for (const model of models) {
       group.addModel(model);
@@ -64,8 +69,8 @@ export class GroupRenderModel extends BaseVisibleRenderModel<FileModelType.group
     return group;
   }
 
-  public static fromUnzipDirEntry(entry: IUnzipDirEntry, models: BaseRenderModel<any>[]) {
-    const group = new GroupRenderModel(entry.name, entry.comment);
+  public static fromUnzipDirEntry(entry: IUnzipDirEntry, models: readonly BaseRenderModel<any>[], font: Font) {
+    const group = new GroupRenderModel(entry.name, entry.comment, font);
 
     for (const model of models) {
       group.addModel(model);

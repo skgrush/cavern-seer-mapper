@@ -17,6 +17,7 @@ export class WallsRenderModel extends BaseVisibleRenderModel<FileModelType.walls
   override identifier: string;
   override comment: string | null;
   override readonly rendered = true;
+  override readonly font = null;
 
   override get position() {
     return this.#group.position;

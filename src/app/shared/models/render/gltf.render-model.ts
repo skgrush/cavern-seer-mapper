@@ -17,6 +17,7 @@ export class GltfRenderModel extends BaseVisibleRenderModel<FileModelType.gLTF> 
   override identifier: string;
   override comment: string | null;
   override readonly rendered = true;
+  override readonly font = null;
 
   override get position(): Readonly<Vector3> {
     return this.#gltf.scene.position;

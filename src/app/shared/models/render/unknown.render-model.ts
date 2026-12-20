@@ -15,6 +15,7 @@ export class UnknownRenderModel extends BaseRenderModel<FileModelType.unknown> {
   override identifier: string;
   override comment: string | null;
   override readonly rendered = false;
+  override readonly font = null;
 
   readonly #blob: Blob;
 

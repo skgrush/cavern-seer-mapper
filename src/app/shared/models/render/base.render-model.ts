@@ -10,6 +10,7 @@ import { ModelChangeType } from '../model-change-type.enum';
 import { filterErrors, filterSuccesses } from '../result';
 import { IMapperUserData } from '../user-data';
 import { markSceneOfItemForReRender } from '../../functions/mark-scene-of-item-for-rerender';
+import type { Font } from 'three/examples/jsm/loaders/FontLoader.js';
 
 export abstract class BaseRenderModel<T extends FileModelType> {
 
@@ -21,6 +22,8 @@ export abstract class BaseRenderModel<T extends FileModelType> {
   abstract readonly rendered: boolean;
   abstract readonly comment: string | null;
 
+  abstract readonly font: Font | null;
+
   abstract rename(name: string): boolean;
   abstract setComment(comment: string | null): boolean;
   abstract serialize(): Blob | null;
@@ -30,7 +33,7 @@ export abstract class BaseRenderModel<T extends FileModelType> {
 
   abstract dispose(): void;
 
-  setFromManifest(manifest: BaseModelManifest, path: string, annoBuilder: AnnotationBuilderService): Error[] {
+  setFromManifest(manifest: BaseModelManifest, path: string, annoBuilder: AnnotationBuilderService, font: Font): Error[] {
     return [];
   }
 }
@@ -95,10 +98,10 @@ export abstract class BaseVisibleRenderModel<T extends FileModelType> extends Ba
     });
   }
 
-  override setFromManifest(manifest: BaseModelManifest, path: string, annoBuilder: AnnotationBuilderService): Error[] {
+  override setFromManifest(manifest: BaseModelManifest, path: string, annoBuilder: AnnotationBuilderService, font: Font): Error[] {
     const pos = manifest.getPosition(path);
     const rotation = manifest.getRotation(path);
-    const annoResults = manifest.getAnnotations(path, annoBuilder);
+    const annoResults = manifest.getAnnotations(path, annoBuilder, font);
 
     const errors: Error[] = [];
 
@@ -115,8 +118,19 @@ export abstract class BaseVisibleRenderModel<T extends FileModelType> extends Ba
       }
     }
 
-    errors.push(...super.setFromManifest(manifest, path, annoBuilder));
+    errors.push(...super.setFromManifest(manifest, path, annoBuilder, font));
 
     return errors;
   }
+}
+
+export function findFontInModels(models: Iterable<BaseRenderModel<any>>): Font {
+  const font = Iterator.from(models)
+    .map(m => m.font)
+    .find(f => !!f);
+
+  if (!font) {
+    throw new Error('Failed to find font in models');
+  }
+  return font;
 }

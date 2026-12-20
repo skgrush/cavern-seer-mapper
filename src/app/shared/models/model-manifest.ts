@@ -6,6 +6,7 @@ import { BaseRenderModel, BaseVisibleRenderModel } from "./render/base.render-mo
 import { GroupRenderModel } from "./render/group.render-model";
 import { Result } from "./result";
 import { ISimpleVector3, simpleVector3FromVector3 } from "./simple-types";
+import type { Font } from 'three/examples/jsm/loaders/FontLoader.js';
 
 
 export function modelManifestParse(jsonString: string): BaseModelManifest {
@@ -25,7 +26,7 @@ export abstract class BaseModelManifest {
 
   abstract getPosition(path: string): ISimpleVector3 | undefined;
   abstract getRotation(path: string): number | undefined;
-  abstract getAnnotations(path: string, annoBuilder: AnnotationBuilderService): undefined | readonly Result<BaseAnnotation>[];
+  abstract getAnnotations(path: string, annoBuilder: AnnotationBuilderService, font: Font): undefined | readonly Result<BaseAnnotation>[];
 }
 
 /**
@@ -134,10 +135,10 @@ export class ModelManifestV0 extends BaseModelManifest {
     return undefined;
   }
 
-  override getAnnotations(path: string, annoBuilder: AnnotationBuilderService): readonly Result<BaseAnnotation>[] | undefined {
+  override getAnnotations(path: string, annoBuilder: AnnotationBuilderService, font: Font): readonly Result<BaseAnnotation>[] | undefined {
     return this.metadata[path]
       ?.annotations
-      ?.map(anno => annoBuilder.buildAnnotationFromManifest(anno));
+      ?.map(anno => annoBuilder.buildAnnotationFromManifest(anno, font));
   }
 }
 
