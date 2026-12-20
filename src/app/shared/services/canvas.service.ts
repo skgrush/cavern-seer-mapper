@@ -22,7 +22,6 @@ import {
   AmbientLight,
   Box3,
   Camera,
-  Clock,
   DirectionalLight,
   GridHelper,
   Intersection,
@@ -46,6 +45,7 @@ import { IMapperUserData } from '../models/user-data';
 import { ignoreNullish } from '../operators/ignore-nullish';
 import { LocalizeService } from './localize.service';
 import { ModelManagerService } from './model-manager.service';
+import { TimeService } from './time.service';
 import { SettingsService } from './settings/settings.service';
 import { SVGRenderer } from 'three/examples/jsm/renderers/SVGRenderer.js';
 import { TemporaryAnnotation } from '../models/annotations/temporary.annotation';
@@ -60,10 +60,10 @@ export class CanvasService {
   readonly #materialManager = inject(MaterialManagerService);
   readonly #localize = inject(LocalizeService);
   readonly #settings = inject(SettingsService);
+  readonly #time = inject(TimeService);
 
   readonly #elevationMaterial = inject(ElevationMaterialService);
 
-  readonly #renderClock = new Clock();
   readonly #scene = new Scene();
   readonly #raycaster = new Raycaster();
 
@@ -454,7 +454,7 @@ export class CanvasService {
   }
 
   render$() {
-    return animationFrames().pipe(
+    return this.#time.frames$.pipe(
       takeUntil(this.#rendererChangedSubject),
       map(({ timestamp, elapsed }) => {
         const rendered = this.render();
@@ -471,7 +471,7 @@ export class CanvasService {
   render() {
     if (!this.#mainRenderer || !this.#orthoControls || !this.#compass) { return false; }
 
-    const delta = this.#renderClock.getDelta();
+    const delta = this.#time.getDelta();
     const sceneUserData = (this.#scene.userData as IMapperUserData);
 
     if (this.#compass.animating) {
