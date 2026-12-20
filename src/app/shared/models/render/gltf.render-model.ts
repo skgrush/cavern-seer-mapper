@@ -17,9 +17,13 @@ export class GltfRenderModel extends BaseVisibleRenderModel<FileModelType.gLTF> 
   override identifier: string;
   override comment: string | null;
   override readonly rendered = true;
+  override readonly font = null;
 
   override get position(): Readonly<Vector3> {
     return this.#gltf.scene.position;
+  }
+  override get rotation() {
+    return BaseVisibleRenderModel._readRotation(this.#gltf.scene);
   }
   override get visible() {
     return this.#gltf.scene.visible;
@@ -91,6 +95,10 @@ export class GltfRenderModel extends BaseVisibleRenderModel<FileModelType.gLTF> 
     this.#gltf.scene.position.set(x, y, z);
     this.#childOrPropertyChanged.next(ModelChangeType.PositionChanged);
     return true;
+  }
+
+  override setRotation(degrees: number): boolean {
+    return BaseVisibleRenderModel._rotate(degrees, this.#gltf.scene, this.#childOrPropertyChanged);
   }
 
   override setVisibility(visible: boolean) {

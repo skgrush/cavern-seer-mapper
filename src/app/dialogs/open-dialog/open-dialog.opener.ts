@@ -4,6 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { FileTypeService } from '../../shared/services/file-type.service';
 import { ignoreNullish } from '../../shared/operators/ignore-nullish';
 import { ModelManagerService } from '../../shared/services/model-manager.service';
+import { droidSansFont } from '../../shared/models/annotations/font';
 
 @Injectable()
 export class OpenDialogOpener {
@@ -45,7 +46,8 @@ export class OpenDialogOpener {
           }).afterClosed()
       ),
       ignoreNullish(),
-      map(result => this.#modelManager.importModels(result)),
+      droidSansFont.andLoadFont$(),
+      map(({ result, font }) => this.#modelManager.importModels(result, font.loaded)),
     );
   }
 }

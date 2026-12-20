@@ -8,7 +8,7 @@ import { RenderingOrder } from "../rendering-layers";
 import { simpleVector3FromVector3 } from "../simple-types";
 import { IMapperUserData } from "../user-data";
 import { BaseAnnotation } from "./base.annotation";
-import { droidSansFont } from "./font";
+import type { Font } from 'three/examples/jsm/loaders/FontLoader.js';
 
 export class CeilingHeightAnnotation extends BaseAnnotation {
   override readonly type = AnnotationType.ceilingHeight;
@@ -45,6 +45,7 @@ export class CeilingHeightAnnotation extends BaseAnnotation {
     readonly anchorPoint: Vector3,
     readonly distance: number,
     readonly localize: LocalizeService,
+    font: Font,
   ) {
     super();
     this.#identifier = identifier;
@@ -59,7 +60,7 @@ export class CeilingHeightAnnotation extends BaseAnnotation {
       material,
     );
 
-    const { textMesh, circleMesh } = this.#buildText(localize, distance);
+    const { textMesh, circleMesh } = this.#buildText(localize, distance, font);
 
     this.#lineGroup = new Group();
     this.#lineGroup.add(this.#line, textMesh, circleMesh);
@@ -99,15 +100,15 @@ export class CeilingHeightAnnotation extends BaseAnnotation {
     group.remove(this.#lineGroup);
   }
 
-  #buildText(localize: LocalizeService, distance: number) {
+  #buildText(localize: LocalizeService, distance: number, font: Font) {
     const size = 0.1;
 
     const textGeometry = new TextGeometry(
       localize.formatLength(distance, 0, 1).replace(this.#whitespaceRe, ' '),
       {
-        font: droidSansFont,
+        font,
         size,
-        height: size / 5,
+        depth: size / 5,
       }
     );
 

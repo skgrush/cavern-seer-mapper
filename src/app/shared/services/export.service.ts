@@ -92,7 +92,7 @@ export class ExportService {
       map(({ STLExporter }) => new STLExporter().parse(model, { binary: false })),
     ),
     USDZ: (model: Object3D) => defer(() => import('three/examples/jsm/exporters/USDZExporter.js')).pipe(
-      switchMap(({ USDZExporter }) => new USDZExporter().parse(model, {quickLookCompatible: true})),
+      switchMap(({ USDZExporter }) => new USDZExporter().parseAsync(model, {quickLookCompatible: true})),
     ),
   } satisfies Record<ModelExporterNames, (model: Object3D) => any>;
 

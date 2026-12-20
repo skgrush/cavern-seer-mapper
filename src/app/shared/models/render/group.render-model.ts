@@ -1,5 +1,5 @@
 import { Subject, Subscription } from 'rxjs';
-import { BoxHelper, Group, Object3D, Object3DEventMap, Scene } from 'three';
+import { BoxHelper, Group, Object3D, Object3DEventMap, Scene, Vector3 } from 'three';
 import { markSceneOfItemForReRender } from '../../functions/mark-scene-of-item-for-rerender';
 import { BaseMaterialService } from '../../services/materials/base-material.service';
 import { BaseAnnotation } from '../annotations/base.annotation';
@@ -9,6 +9,7 @@ import { ISimpleVector3 } from '../simple-types';
 import { BaseRenderModel, BaseVisibleRenderModel } from './base.render-model';
 import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { IUnzipDirEntry } from '../../services/zip.service';
+import type { Font } from 'three/examples/jsm/loaders/FontLoader.js';
 
 
 export class GroupRenderModel extends BaseVisibleRenderModel<FileModelType.group> {
@@ -21,6 +22,9 @@ export class GroupRenderModel extends BaseVisibleRenderModel<FileModelType.group
   override get position() {
     return this.#group.position;
   }
+  override get rotation() {
+    return BaseVisibleRenderModel._readRotation(this.#group);
+  }
   override get visible() {
     return this.#group.visible;
   }
@@ -29,6 +33,8 @@ export class GroupRenderModel extends BaseVisibleRenderModel<FileModelType.group
     return this.#group;
   }
   protected override readonly _hasCustomTexture = false;
+
+  readonly font: Font;
 
   readonly #group = new Group();
   readonly #annotations = new Set<BaseAnnotation>();
@@ -44,16 +50,18 @@ export class GroupRenderModel extends BaseVisibleRenderModel<FileModelType.group
   constructor(
     identifier: string,
     comment: string | null,
+    font: Font,
   ) {
     super();
+    this.font = font;
     this.identifier = identifier;
     this.#group.name = identifier;
 
     this.comment = comment;
   }
 
-  public static fromModels(identifier: string, models: BaseRenderModel<any>[]) {
-    const group = new GroupRenderModel(identifier, null);
+  public static fromModels(identifier: string, models: readonly BaseRenderModel<any>[], font: Font) {
+    const group = new GroupRenderModel(identifier, null, font);
 
     for (const model of models) {
       group.addModel(model);
@@ -61,8 +69,8 @@ export class GroupRenderModel extends BaseVisibleRenderModel<FileModelType.group
     return group;
   }
 
-  public static fromUnzipDirEntry(entry: IUnzipDirEntry, models: BaseRenderModel<any>[]) {
-    const group = new GroupRenderModel(entry.name, entry.comment);
+  public static fromUnzipDirEntry(entry: IUnzipDirEntry, models: readonly BaseRenderModel<any>[], font: Font) {
+    const group = new GroupRenderModel(entry.name, entry.comment, font);
 
     for (const model of models) {
       group.addModel(model);
@@ -176,6 +184,10 @@ export class GroupRenderModel extends BaseVisibleRenderModel<FileModelType.group
     this.#group.position.set(x, y, z);
     this.#childOrPropertyChanged.next(ModelChangeType.PositionChanged);
     return true;
+  }
+
+  override setRotation(degrees: number): boolean {
+    return BaseVisibleRenderModel._rotate(degrees, this.#group, this.#childOrPropertyChanged);
   }
 
   /**

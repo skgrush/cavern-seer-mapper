@@ -14,6 +14,7 @@ import { FileTypeService } from '../../shared/services/file-type.service';
 import { ModelLoadService } from '../../shared/services/model-load.service';
 import { ModelManagerService } from '../../shared/services/model-manager.service';
 import { LaunchQueueService } from '../../shared/services/launch-queue.service';
+import { droidSansFont } from '../../shared/models/annotations/font';
 
 
 
@@ -85,8 +86,9 @@ export class FileUrlLoaderComponent implements OnInit {
         return loadResult.result!;
       }),
       first(),
+      droidSansFont.andLoadFont$(),
     ).subscribe({
-      next: model => this.#modelManager.importModels([model]),
+      next: ({ result: model, font }) => this.#modelManager.importModels([model], font.loaded),
       error: (err) => {
         this.progress.deactivate();
         this.#errorService.alertError(err);

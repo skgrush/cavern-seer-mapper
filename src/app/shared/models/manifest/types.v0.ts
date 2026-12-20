@@ -28,5 +28,6 @@ export type IMetadataBaseAnnotationV0 =
 
 export type IMetadataEntryV0 = {
   readonly position: ISimpleVector3,
+  readonly rotation?: number;
   readonly annotations?: readonly IMetadataBaseAnnotationV0[];
 }

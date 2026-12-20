@@ -72,6 +72,7 @@ export class ModelDetailFormComponent implements OnInit {
       y: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
       z: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
     }),
+    rotation: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
     visible: new FormControl<boolean | null>(null),
   });
 
@@ -85,6 +86,7 @@ export class ModelDetailFormComponent implements OnInit {
         this.formGroup.reset({
           position: this.#localize.vectorMetersToLocalLength(model.position),
           visible: model instanceof BaseVisibleRenderModel ? model.visible : null,
+          rotation: model.rotation,
         }, {
           emitEvent: false,
         });
@@ -103,6 +105,19 @@ export class ModelDetailFormComponent implements OnInit {
         const positionVector = { ...zeroVector3, ...(position) as ISimpleVector3 };
         this.model.setPosition(this.#localize.vectorLocalLengthToMeters(positionVector));
       })
+    ).subscribe();
+
+    this.formGroup.controls.rotation.valueChanges.pipe(
+      takeUntilDestroyed(this.#destroyRef),
+      debounceTime(50),
+      filter(() => this.formGroup.controls.rotation.valid),
+      distinctUntilChanged(),
+      tap((rotation) => {
+        if (!(this.model instanceof BaseVisibleRenderModel)) {
+          return;
+        }
+        this.model.setRotation(rotation);
+      }),
     ).subscribe();
 
     this.formGroup.controls.visible.valueChanges.pipe(

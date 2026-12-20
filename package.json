@@ -1,6 +1,6 @@
 {
   "name": "cavern-seer-mapper",
-  "version": "0.4.0",
+  "version": "0.5.0-rc.0",
   "homepage": "https://github.com/skgrush/cavern-seer-mapper#readme",
   "license": "MIT",
   "author": {
@@ -41,7 +41,7 @@
     "express": "^4.18.2",
     "jszip": "^3.10.1",
     "rxjs": "~7.8.0",
-    "three": "^0.159.0",
+    "three": "^0.187.0",
     "tslib": "^2.3.0"
   },
   "devDependencies": {
@@ -52,7 +52,7 @@
     "@types/express": "^4.17.17",
     "@types/jasmine": "~5.1.0",
     "@types/node": "^18.18.0",
-    "@types/three": "^0.159.0",
+    "@types/three": "^0.187.0",
     "http-server": "^14.1.1",
     "jasmine-core": "~5.1.0",
     "karma": "~6.4.0",

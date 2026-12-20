@@ -11,9 +11,11 @@ export class MtlRenderModel extends BaseRenderModel<FileModelType.mtl> {
   readonly #childOrPropertyChanged = new Subject<ModelChangeType>();
   override readonly childOrPropertyChanged$ = this.#childOrPropertyChanged.asObservable();
   override readonly position: Readonly<Vector3> = new Vector3();
+  override readonly rotation = 0;
   override identifier: string;
   override comment: string | null;
   override readonly rendered = false;
+  override readonly font = null;
 
   readonly #blob: Blob;
   readonly materialCreator: MTLLoader.MaterialCreator;

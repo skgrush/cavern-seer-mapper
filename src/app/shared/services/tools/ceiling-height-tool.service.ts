@@ -1,6 +1,6 @@
-import { effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { effect, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { BehaviorSubject, distinctUntilChanged, map, of, Subject, takeUntil, tap } from 'rxjs';
+import { BehaviorSubject, distinctUntilChanged, from, map, of, Subject, switchMap, takeUntil } from 'rxjs';
 import { Group, Intersection, Mesh, Object3D, Vector2, Vector3 } from 'three';
 import { CeilingHeightAnnotation } from '../../models/annotations/ceiling-height.annotation';
 import { IMapperUserData } from '../../models/user-data';
@@ -9,6 +9,8 @@ import { CanvasService } from '../canvas.service';
 import { ModelManagerService } from '../model-manager.service';
 import { BaseExclusiveToolService } from './base-tool.service';
 import { AlertService, AlertType } from '../alert.service';
+import { Font } from 'three/examples/jsm/loaders/FontLoader.js';
+import { droidSansFont } from '../../models/annotations/font';
 
 @Injectable()
 export class CeilingHeightToolService extends BaseExclusiveToolService {
@@ -115,30 +117,34 @@ export class CeilingHeightToolService extends BaseExclusiveToolService {
 
     this.#canvasService.enableControls(false);
 
-    event$.pipe(
-      takeUntil(this.#stopSubject),
-      map(e => {
-        console.info('e', e);
-        e.preventDefault();
-        const targetCoords = new Vector2(e.offsetX, e.offsetY);
-        const dimensions = this.#canvasService.getRendererDimensions()!;
+    from(droidSansFont.loaded$).pipe(
+      switchMap(font =>
+        event$.pipe(
+          takeUntil(this.#stopSubject),
+          map(e => {
+            console.info('e', e);
+            e.preventDefault();
+            const targetCoords = new Vector2(e.offsetX, e.offsetY);
+            const dimensions = this.#canvasService.getRendererDimensions()!;
 
-        const mouseWorldPos =
-          targetCoords
-            .divide(dimensions)
-            .multiply(new Vector2(2, -2))
-            .add(new Vector2(-1, 1));
+            const mouseWorldPos =
+              targetCoords
+                .divide(dimensions)
+                .multiply(new Vector2(2, -2))
+                .add(new Vector2(-1, 1));
 
-        console.info({
-          targetCoords,
-          dimensions,
-          mouseWorldPos,
-        });
+            console.info({
+              targetCoords,
+              dimensions,
+              mouseWorldPos,
+            });
 
-        const results = this.#canvasService.raycastFromCamera(mouseWorldPos);
+            const results = this.#canvasService.raycastFromCamera(mouseWorldPos);
 
-        this.#handleCeilingRaycast(results);
-      })
+            this.#handleCeilingRaycast(results, font.loaded);
+          })
+        ),
+      ),
     ).subscribe();
     return true;
   }
@@ -151,7 +157,7 @@ export class CeilingHeightToolService extends BaseExclusiveToolService {
     return true;
   }
 
-  #handleCeilingRaycast(results: Intersection<Object3D>[]) {
+  #handleCeilingRaycast(results: Intersection<Object3D>[], font: Font) {
     const firstMeshInter = results.find((r): r is Intersection<Mesh> => r.object instanceof Mesh);
     if (!firstMeshInter) {
       this.#alertService.alert(AlertType.warning, 'No mesh found');
@@ -195,6 +201,7 @@ export class CeilingHeightToolService extends BaseExclusiveToolService {
       Date.now().toString(),
       floorPointRelativeToParent,
       distance,
+      font,
     );
 
     this.#modelManager.addAnnotationToGroup(anno, firstParentGroup);

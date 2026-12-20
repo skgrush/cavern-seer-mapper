@@ -6,6 +6,7 @@ import { BaseRenderModel, BaseVisibleRenderModel } from "./render/base.render-mo
 import { GroupRenderModel } from "./render/group.render-model";
 import { Result } from "./result";
 import { ISimpleVector3, simpleVector3FromVector3 } from "./simple-types";
+import type { Font } from 'three/examples/jsm/loaders/FontLoader.js';
 
 
 export function modelManifestParse(jsonString: string): BaseModelManifest {
@@ -24,7 +25,8 @@ export abstract class BaseModelManifest {
   abstract readonly version: number;
 
   abstract getPosition(path: string): ISimpleVector3 | undefined;
-  abstract getAnnotations(path: string, annoBuilder: AnnotationBuilderService): undefined | readonly Result<BaseAnnotation>[];
+  abstract getRotation(path: string): number | undefined;
+  abstract getAnnotations(path: string, annoBuilder: AnnotationBuilderService, font: Font): undefined | readonly Result<BaseAnnotation>[];
 }
 
 /**
@@ -77,10 +79,12 @@ export class ModelManifestV0 extends BaseModelManifest {
 
     const storePosition = model.position.length() !== 0;
     const storeAnnotations = !!annotations;
-    const shouldStoreMetadata = storePosition || storeAnnotations;
+    const storeRotation = Math.abs(model.rotation) > 0.001;
+    const shouldStoreMetadata = storePosition || storeAnnotations || storeRotation;
     if (shouldStoreMetadata) {
       const metadata: IMetadataEntryV0 = {
         position: simpleVector3FromVector3(model.position),
+        rotation: storeRotation ? model.rotation : undefined,
         annotations: annotations ?? undefined,
       };
 
@@ -123,10 +127,18 @@ export class ModelManifestV0 extends BaseModelManifest {
     return this.metadata[path]?.position;
   }
 
-  override getAnnotations(path: string, annoBuilder: AnnotationBuilderService): readonly Result<BaseAnnotation>[] | undefined {
+  override getRotation(path: string): number | undefined {
+    const m = this.metadata[path];
+    if (m) {
+      return m.rotation || 0;
+    }
+    return undefined;
+  }
+
+  override getAnnotations(path: string, annoBuilder: AnnotationBuilderService, font: Font): readonly Result<BaseAnnotation>[] | undefined {
     return this.metadata[path]
       ?.annotations
-      ?.map(anno => annoBuilder.buildAnnotationFromManifest(anno));
+      ?.map(anno => annoBuilder.buildAnnotationFromManifest(anno, font));
   }
 }
 

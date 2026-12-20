@@ -43,9 +43,13 @@ export class CavernSeerScanRenderModel extends BaseVisibleRenderModel<FileModelT
   override identifier: string;
   override comment: string | null;
   override readonly rendered = true;
+  override readonly font = null;
 
   override get position() {
     return this.#group.position;
+  }
+  override get rotation() {
+    return BaseVisibleRenderModel._readRotation(this.#group);
   }
   override get visible() {
     return this.#group.visible;
@@ -120,6 +124,10 @@ export class CavernSeerScanRenderModel extends BaseVisibleRenderModel<FileModelT
     this.#childOrPropertyChanged.next(ModelChangeType.PositionChanged);
     markSceneOfItemForReRender(this.#group, ngDevMode && 'cssr model position changed');
     return true;
+  }
+
+  override setRotation(degrees: number): boolean {
+    return BaseVisibleRenderModel._rotate(degrees, this.#group, this.#childOrPropertyChanged);
   }
 
   override setVisibility(visible: boolean) {

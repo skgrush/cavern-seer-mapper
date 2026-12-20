@@ -16,8 +16,12 @@ export class ObjRenderModel extends BaseVisibleRenderModel<FileModelType.obj> {
   override identifier: string;
   override comment: string | null;
   override readonly rendered = true;
+  override readonly font = null;
   override get position() {
     return this.#object.position;
+  }
+  override get rotation() {
+    return BaseVisibleRenderModel._readRotation(this.#object);
   }
   override get visible() {
     return this.#object.visible;
@@ -86,6 +90,9 @@ export class ObjRenderModel extends BaseVisibleRenderModel<FileModelType.obj> {
     this.#object.position.set(x, y, z);
     this.#childOrPropertyChanged.next(ModelChangeType.PositionChanged);
     return true;
+  }
+  override setRotation(degrees: number): boolean {
+    return BaseVisibleRenderModel._rotate(degrees, this.#object, this.#childOrPropertyChanged);
   }
 
   override setVisibility(visible: boolean) {

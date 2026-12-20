@@ -1,11 +1,12 @@
 import { inject, Injectable } from '@angular/core';
 import { BehaviorSubject, map } from 'rxjs';
 import { GroupRenderModel } from '../models/render/group.render-model';
-import { BaseRenderModel } from '../models/render/base.render-model';
+import { BaseRenderModel, findFontInModels } from '../models/render/base.render-model';
 import { BaseAnnotation } from '../models/annotations/base.annotation';
 import { Group } from 'three';
 import { Title } from '@angular/platform-browser';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import type { Font } from 'three/examples/jsm/loaders/FontLoader.js';
 
 @Injectable()
 export class ModelManagerService {
@@ -30,7 +31,7 @@ export class ModelManagerService {
     this.#currentOpenGroup.next(group);
   }
 
-  resetToNonGroupModel(model?: BaseRenderModel<any>) {
+  resetToNonGroupModel(model?: BaseRenderModel<any>, font?: Font) {
     if (model instanceof GroupRenderModel || !model) {
       this.resetCurrentGroup(model);
       return;
@@ -39,17 +40,20 @@ export class ModelManagerService {
     const group = GroupRenderModel.fromModels(
       `${model.identifier} (not-zipped)`,
       [model],
+      font ?? findFontInModels([model]),
     );
     this.resetCurrentGroup(group);
   }
 
+  importModels(models: readonly [BaseRenderModel<any>]): void;
+  importModels(models: readonly BaseRenderModel<any>[], font: Font): void;
   /**
    * Import the models into the current group.
    *
    * If there is no open group and models is exactly one group, open it.
    * If there is no open group, create one and add models to it.
    */
-  importModels(models: BaseRenderModel<any>[]) {
+  importModels(models: readonly BaseRenderModel<any>[], font?: Font) {
     let currentOpenGroup = this.#currentOpenGroup.value;
 
     if (currentOpenGroup) {
@@ -61,13 +65,17 @@ export class ModelManagerService {
     }
 
     if (models.length === 1) {
-      this.resetToNonGroupModel(models[0]);
-      return;
+      if (models[0].font) {
+        this.resetToNonGroupModel(models[0], models[0].font);
+        return;
+      }
+      findFontInModels([]);
     }
 
     const group = GroupRenderModel.fromModels(
       '(group of imported models)',
       [...models],
+      font ?? findFontInModels(models),
     );
     this.resetCurrentGroup(group);
   }

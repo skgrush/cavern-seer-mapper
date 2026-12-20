@@ -9,10 +9,10 @@ import { CanvasService } from '../canvas.service';
 import { IMapperUserData } from '../../models/user-data';
 import { LocalizeService } from '../localize.service';
 import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry.js';
-import { droidSansFont } from '../../models/annotations/font';
 import { RenderingOrder } from '../../models/rendering-layers';
 import { GroupRenderModel } from '../../models/render/group.render-model';
 import { AlertService, AlertType } from '../alert.service';
+import type { Font } from 'three/examples/jsm/loaders/FontLoader.js';
 
 const yUp = new Vector3(0, 1, 0);
 const yDown = new Vector3(0, -1, 0);
@@ -37,21 +37,22 @@ class MapProbe {
     readonly minY: number,
     readonly fontSize: number,
     localize: LocalizeService,
+    font: Font,
   ) {
-    this.group = this.#toGroup(localize);
+    this.group = this.#toGroup(localize, font);
   }
 
-  #toGroup(localize: LocalizeService) {
+  #toGroup(localize: LocalizeService, font: Font) {
     const pairs = [...this.#getPairs()];
 
     const group = new Group();
-    group.add(...this.#buildText(localize, pairs));
+    group.add(...this.#buildText(localize, pairs, font));
     group.position.copy(this.origin);
 
     return group;
   }
 
-  #buildText(localize: LocalizeService, pairs: IntersectionPair[]) {
+  #buildText(localize: LocalizeService, pairs: IntersectionPair[], font: Font) {
 
     const highestPoint = [...this.upIntersections, ...this.downIntersections]
       .map(i => i.point)
@@ -64,21 +65,21 @@ class MapProbe {
       // we want heights ordered from top to bottom
       .reverse()
       .map((txt, i) => {
-        const textGroup = this.#buildSingleTextItem(txt);
+        const textGroup = this.#buildSingleTextItem(txt, font);
         textGroup.position.y = highestPoint.y - this.origin.y;
         textGroup.position.z = this.fontSize * i;
         return textGroup;
       });
   }
 
-  #buildSingleTextItem(text: string) {
+  #buildSingleTextItem(text: string, font: Font) {
 
     const textGeometry = new TextGeometry(
       text,
       {
-        font: droidSansFont,
+        font,
         size: this.fontSize,
-        height: this.fontSize / 5,
+        depth: this.fontSize / 5,
       },
     );
     textGeometry.computeBoundingBox();
@@ -227,7 +228,7 @@ export class FullHeightMapToolService extends BaseClickToolService {
           continue;
         }
 
-        finalResults.push(new MapProbe(origin, downResults, upResults, minY, fontSize, this.#localize));
+        finalResults.push(new MapProbe(origin, downResults, upResults, minY, fontSize, this.#localize, group.font));
       }
     }
 
