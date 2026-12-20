@@ -127,6 +127,7 @@ export class GltfRenderModel extends BaseVisibleRenderModel<FileModelType.gLTF> 
   override setPosition({ x, y, z }: ISimpleVector3): boolean {
     this.#gltf.scene.position.set(x, y, z);
     this.#childOrPropertyChanged.next(ModelChangeType.PositionChanged);
+    markSceneOfItemForReRender(this.#gltf.scene, ngDevMode && 'gltf model position changed');
     return true;
   }
 

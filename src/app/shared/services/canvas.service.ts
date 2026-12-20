@@ -623,7 +623,7 @@ export class CanvasService {
 
     {
       // generate space to render for reflections etc
-      const env = new RoomEnvironment(this.#mainRenderer);
+      const env = new RoomEnvironment();
       const pmremGenerator = new PMREMGenerator(this.#mainRenderer);
 
       this.#scene.environment = pmremGenerator.fromScene(env).texture;

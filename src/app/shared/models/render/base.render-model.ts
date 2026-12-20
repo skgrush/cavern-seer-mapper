@@ -65,6 +65,8 @@ export abstract class BaseVisibleRenderModel<T extends FileModelType> extends Ba
     obj: Object3D,
     childOrPropertyChanged: Subject<ModelChangeType>,
   ) {
+    angle = MathUtils.euclideanModulo(angle, 360);
+
     const radz = angle / 180 * Math.PI;
     obj.setRotationFromAxisAngle(new Vector3(0, 1, 0), radz);
     childOrPropertyChanged.next(ModelChangeType.PositionChanged); // TODO
@@ -72,7 +74,7 @@ export abstract class BaseVisibleRenderModel<T extends FileModelType> extends Ba
     return true;
   }
   protected static _readRotation(obj: Object3D) {
-    return MathUtils.radToDeg(
+    const deg = MathUtils.radToDeg(
       2 * Math.acos(
         MathUtils.clamp(
           obj.quaternion.w,
@@ -81,6 +83,12 @@ export abstract class BaseVisibleRenderModel<T extends FileModelType> extends Ba
         )
       )
     );
+
+    const factor = 1_000_000;
+
+    return Math.round(
+      (deg + Number.EPSILON) * factor
+    ) / factor;
   }
 
   /**
