@@ -3,12 +3,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  EventEmitter,
   inject,
   input,
   OnInit,
-  Output,
   untracked,
+  output,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
@@ -57,8 +56,7 @@ export class ModelDetailFormComponent implements OnInit {
 
   readonly #model$ = toObservable(this.model);
 
-  @Output()
-  readonly modelDeleted = new EventEmitter<void>();
+  readonly modelDeleted = output<void>();
 
   readonly formGroup = new FormGroup({
     position: new FormGroup({
@@ -178,7 +176,7 @@ export class ModelDetailFormComponent implements OnInit {
       filter(confirmed => confirmed),
     ).subscribe(() => {
       this.#modelManager.removeModel(model);
-      this.modelDeleted.next();
+      this.modelDeleted.emit();
     })
   }
 }
