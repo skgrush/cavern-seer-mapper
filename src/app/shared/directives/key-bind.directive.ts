@@ -32,11 +32,14 @@ export class KeyBindDirective {
    * Duplicate the builtin click handler so we can emulate a click
    * if the mapped keybinding is clicked.
    */
-  readonly clickCallback2 = outputFromObservable(
+  readonly clickCallback = outputFromObservable(
     this.#keyBindContext.keyBindString$.pipe(
       switchMap(kb => this.#keyBindService.registerStr$(kb)),
       map(() => undefined),
-    )
+    ),
+    {
+      alias: 'click',
+    }
   );
 
   readonly #fx = void {
