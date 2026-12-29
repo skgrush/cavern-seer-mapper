@@ -164,6 +164,18 @@ export class ModelDetailFormComponent implements OnInit {
     untracked(this.model).rename(dialogResult);
   }
 
+  async info() {
+    const model = untracked(this.model);
+
+    debugger;
+
+    const { DataListDialogComponent } = await import('../../../dialogs/data-list-dialog/data-list-dialog.component');
+
+    DataListDialogComponent.open(this.#dialog, {
+      model,
+    });
+  }
+
   delete() {
     const model = untracked(this.model);
 

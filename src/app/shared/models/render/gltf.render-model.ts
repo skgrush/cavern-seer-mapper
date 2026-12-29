@@ -9,6 +9,7 @@ import { BaseAnnotation } from "../annotations/base.annotation";
 import { ModelChangeType } from "../model-change-type.enum";
 import { IMapperUserData } from "../user-data";
 import {markSceneOfItemForReRender} from "../../functions/mark-scene-of-item-for-rerender";
+import { ModelDatum } from '../model-datum';
 
 export class GltfRenderModel extends BaseVisibleRenderModel<FileModelType.gLTF> {
   override readonly type = FileModelType.gLTF;
@@ -181,6 +182,54 @@ export class GltfRenderModel extends BaseVisibleRenderModel<FileModelType.gLTF> 
       this.#childOrPropertyChanged.next(ModelChangeType.EntityRemoved);
 
       annosToDelete.delete(anno);
+    }
+  }
+
+  override *getModelData(): Iterable<ModelDatum> {
+    yield *super.getModelData();
+
+    yield {
+      label: 'File size',
+      value: {
+        type: 'bytes',
+        value: this.#blob.size,
+      },
+    };
+
+    yield {
+      label: 'Has custom texture',
+      value: this._hasCustomTexture,
+    };
+
+    const assetInfo = Object.entries(this.#gltf.asset);
+    if (assetInfo.length) {
+      yield {
+        label: 'gLTF asset properties',
+        value: {
+          type: 'subData',
+          data: assetInfo.map(([k, v]) => {
+            if (typeof v === 'string') {
+              return {
+                label: k,
+                value: v,
+              };
+            }
+            return {
+              label: k,
+              value: `Has properties ${JSON.stringify(Object.keys(v))}`,
+            };
+          })
+        }
+      }
+    }
+
+    for (const [k, v] of Object.entries(this.#gltf.parser.json)) {
+      if (Array.isArray(v)) {
+        yield {
+          label: `${k} count`,
+          value: v.length,
+        };
+      }
     }
   }
 }

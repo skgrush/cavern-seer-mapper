@@ -7,6 +7,7 @@ import { BaseModelManifest } from '../model-manifest';
 import { BaseAnnotation } from '../annotations/base.annotation';
 import { AnnotationBuilderService } from '../../services/annotation-builder.service';
 import { ModelChangeType } from '../model-change-type.enum';
+import { ModelDatum } from '../model-datum';
 import { filterErrors, filterSuccesses } from '../result';
 import { IMapperUserData } from '../user-data';
 import { markSceneOfItemForReRender } from '../../functions/mark-scene-of-item-for-rerender';
@@ -35,6 +36,13 @@ export abstract class BaseRenderModel<T extends FileModelType> {
 
   setFromManifest(manifest: BaseModelManifest, path: string, annoBuilder: AnnotationBuilderService, font: Font): Error[] {
     return [];
+  }
+
+  *getModelData(): Iterable<ModelDatum> {
+    yield {
+      label: 'Comment',
+      value: this.comment,
+    };
   }
 }
 

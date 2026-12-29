@@ -24,6 +24,7 @@ import { ISimpleVector3 } from '../simple-types';
 import { UploadFileModel } from '../upload-file-model';
 import { IMapperUserData } from '../user-data';
 import { BaseVisibleRenderModel } from './base.render-model';
+import { ModelDatum } from '../model-datum';
 
 export interface IScanFileParsed {
   readonly encodingVersion: bigint;
@@ -175,6 +176,55 @@ export class CavernSeerScanRenderModel extends BaseVisibleRenderModel<FileModelT
 
       annosToDelete.delete(anno);
     }
+  }
+
+  override *getModelData(): Iterable<ModelDatum> {
+    yield* super.getModelData();
+
+    yield {
+      label: 'File size',
+      value: {
+        type: 'bytes',
+        value: this.#blob.size,
+      },
+    };
+
+    yield {
+      label: 'Encoding version',
+      value: this.#parsedScanFile.encodingVersion,
+    };
+    yield {
+      label: 'Name',
+      value: this.#parsedScanFile.name,
+    };
+    yield {
+      label: 'Timestamp',
+      value: {
+        type: 'date',
+        value: this.#parsedScanFile.timestamp,
+      },
+    };
+    for (const k of ['startSnapshot', 'endSnapshot'] as const) {
+      const value = this.#parsedScanFile[k];
+      if (!value) {
+        yield {
+          label: k,
+          value,
+        };
+      } else {
+        yield {
+          label: k,
+          value: {
+            type: 'image',
+            mimeType: 'image/jpeg',
+            size: value.imageData.byteLength,
+            getBytes: () => Promise.resolve(value.imageData),
+          },
+        };
+      }
+    }
+
+
   }
 
   #createSurveyLineAnnotation(parsedScanFile: IScanFileParsed) {

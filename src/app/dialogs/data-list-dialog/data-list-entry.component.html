@@ -1,0 +1,45 @@
+<dt>{{ datum().label }}</dt>
+<dd>
+  @let value = datum().value;
+  @switch (typeof value) {
+    @case ('string')
+    @case ('number')
+    @case ('bigint')
+    @case ('boolean') {
+      <span [attr.data-type]="typeof value">{{ value }}</span>
+    }
+    @case ('object') {
+      @switch (value?.type) {
+        @case (undefined) {
+          <var data-type="null">null</var>
+        }
+        @case ('bytes') {
+          <span [attr.data-type]="'bytes'">{{ value.value | bytes }}</span>
+        }
+        @case ('date') {
+          <time data-type="data" [dateTime]="value.value.toISOString()" [attr.title]="value.value.toISOString()">{{ value.value.toLocaleString() }}</time>
+        }
+        @case ('image') {
+          <p data-type="image">
+            @if (value.url) {
+              <a download [href]="value.url" [type]="value.mimeType">
+                <img [src]="value.url.toString()" />
+              </a>
+            } @else {
+              <a #downloadAnchor download [type]="value.mimeType" mat-stroked-button (click)="download($event, value, downloadAnchor)">
+                Download
+              </a>
+            }
+          </p>
+        }
+        @case ('subData') {
+          <dl data-type="subData">
+            @for (subDatum of value.data; track subDatum.label) {
+              <div [mapperDataListEntry]="subDatum"></div>
+            }
+          </dl>
+        }
+      }
+    }
+  }
+</dd>
