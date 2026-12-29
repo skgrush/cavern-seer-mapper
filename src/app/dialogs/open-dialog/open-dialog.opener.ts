@@ -27,13 +27,14 @@ export class OpenDialogOpener {
           }).afterClosed(),
       ),
       filter(x => !!x),
-      map(result => this.#modelManager.resetToNonGroupModel(result[0])),
+      droidSansFont.andLoadFont$(),
+      map(({ result, font }) => this.#modelManager.resetToNonGroupModel(result[0], font.loaded)),
     );
   }
 
   importFiles$(initialFiles?: FileList) {
     return defer(
-      () => import('../../dialogs/open-dialog/open-dialog.component'),
+      () => import('./open-dialog.component'),
     ).pipe(
       switchMap(({ OpenDialogComponent }) =>
         OpenDialogComponent
