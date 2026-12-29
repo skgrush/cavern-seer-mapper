@@ -1,5 +1,5 @@
 <div class="button-toolbar">
-  @if (model.rendered) {
+  @if (model().rendered) {
     @if ({ value: formGroup.controls.visible.value, status: formGroup.controls.visible.statusChanges | async }; as visible) {
       <button
         mat-icon-button
@@ -30,7 +30,7 @@
   </button>
 </div>
 
-@if (model.rendered) {
+@if (model().rendered) {
   <form>
     <mat-form-field>
       <mat-label>X</mat-label>

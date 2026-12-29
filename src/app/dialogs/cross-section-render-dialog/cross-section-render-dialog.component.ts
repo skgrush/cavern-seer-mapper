@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -26,8 +26,7 @@ export type ICrossSectionRenderDialogData = {
 })
 export class CrossSectionRenderDialogComponent implements AfterViewInit {
 
-  @ViewChild('canvas')
-  canvasElement!: ElementRef<HTMLCanvasElement>;
+  readonly canvasElement = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
 
   readonly #destroyRef = inject(DestroyRef);
   readonly #injector = inject(Injector);
@@ -66,7 +65,7 @@ export class CrossSectionRenderDialogComponent implements AfterViewInit {
   }
 
   #init() {
-    const canvas = this.canvasElement.nativeElement;
+    const canvas = this.canvasElement().nativeElement;
     const crossSection = this.#dialogData.crossSection;
 
     const dimensions = crossSection.dimensions;

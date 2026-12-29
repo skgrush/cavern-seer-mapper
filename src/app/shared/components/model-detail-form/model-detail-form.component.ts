@@ -3,18 +3,17 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  EventEmitter,
   inject,
-  Input,
+  input,
   OnInit,
-  Output,
+  untracked,
+  output,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import {
-  BehaviorSubject,
   debounceTime,
   distinctUntilChanged,
   filter,
@@ -53,18 +52,11 @@ export class ModelDetailFormComponent implements OnInit {
   readonly #confirm = inject(ConfirmationDialogService);
   readonly #modelManager = inject(ModelManagerService);
 
-  readonly #model = new BehaviorSubject<BaseRenderModel<any>>(undefined!);
+  readonly model = input.required<BaseRenderModel<any>>();
 
-  @Input({ required: true })
-  get model() {
-    return this.#model.value;
-  }
-  set model(m) {
-    this.#model.next(m);
-  }
+  readonly #model$ = toObservable(this.model);
 
-  @Output()
-  readonly modelDeleted = new EventEmitter<void>();
+  readonly modelDeleted = output<void>();
 
   readonly formGroup = new FormGroup({
     position: new FormGroup({
@@ -77,12 +69,12 @@ export class ModelDetailFormComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.#model.pipe(
+    this.#model$.pipe(
       takeUntilDestroyed(this.#destroyRef),
       switchMap(model => model.childOrPropertyChanged$.pipe(startWith(undefined))),
       startWith(undefined),
       tap(() => {
-        const model = this.model;
+        const model = untracked(this.model);
         this.formGroup.reset({
           position: this.#localize.vectorMetersToLocalLength(model.position),
           visible: model instanceof BaseVisibleRenderModel ? model.visible : null,
@@ -135,7 +127,7 @@ export class ModelDetailFormComponent implements OnInit {
   }
 
   async rename() {
-    const model = this.model;
+    const model = untracked(this.model);
     const currentExt = this.#fileTypeService.getFileExtension(model.identifier);
 
     const renameValidator: ValidatorFn = (control: AbstractControl<string>) => {
@@ -169,11 +161,11 @@ export class ModelDetailFormComponent implements OnInit {
       return;
     }
 
-    this.model.rename(dialogResult);
+    untracked(this.model).rename(dialogResult);
   }
 
   delete() {
-    const model = this.model;
+    const model = untracked(this.model);
 
     this.#confirm.open({
       title: 'Delete a model?',
@@ -184,7 +176,7 @@ export class ModelDetailFormComponent implements OnInit {
       filter(confirmed => confirmed),
     ).subscribe(() => {
       this.#modelManager.removeModel(model);
-      this.modelDeleted.next();
+      this.modelDeleted.emit();
     })
   }
 }

@@ -65,11 +65,11 @@ export class ModelManagerService {
     }
 
     if (models.length === 1) {
-      if (models[0].font) {
-        this.resetToNonGroupModel(models[0], models[0].font);
-        return;
-      }
-      findFontInModels([]);
+      this.resetToNonGroupModel(
+        models[0],
+        font ?? findFontInModels(models)
+      );
+      return;
     }
 
     const group = GroupRenderModel.fromModels(

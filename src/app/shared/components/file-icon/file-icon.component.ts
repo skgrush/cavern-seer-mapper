@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { FileModelType } from '../../models/model-type.enum';
 
@@ -11,8 +11,7 @@ import { FileModelType } from '../../models/model-type.enum';
 })
 export class FileIconComponent {
 
-  @Input({ required: true })
-  type!: FileModelType;
+  readonly type = input.required<FileModelType>();
 
   readonly fileTypeIcons = Object.freeze({
     '': 'question_mark',
